@@ -1,5 +1,14 @@
 import { relations } from 'drizzle-orm'
-import { pgTable, text, timestamp, boolean, index } from 'drizzle-orm/pg-core'
+import {
+  pgTable,
+  text,
+  timestamp,
+  boolean,
+  index,
+  numeric,
+  integer,
+  unique,
+} from 'drizzle-orm/pg-core'
 
 export const user = pgTable('user', {
   id: text('id').primaryKey(),
@@ -91,3 +100,102 @@ export const accountRelations = relations(account, ({ one }) => ({
     references: [user.id],
   }),
 }))
+
+export const campaign = pgTable(
+  'campaign',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    slug: text('slug').notNull().unique(),
+    startDate: timestamp('start_date').notNull(),
+    endDate: timestamp('end_date').notNull(),
+    pickupDate: timestamp('pickup_date').notNull(),
+    createdBy: text('created_by')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at')
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [index('campaign_slug_idx').on(table.slug)],
+)
+
+export const product = pgTable(
+  'product',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    type: text('type').notNull(),
+    basePrice: numeric('base_price', { precision: 10, scale: 2 }).notNull(),
+    quantityOptions: text('quantity_options').$type<string[]>().notNull(),
+    allowCustomQuantity: boolean('allow_custom_quantity')
+      .default(true)
+      .notNull(),
+    createdBy: text('created_by')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at')
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [index('product_type_idx').on(table.type)],
+)
+
+export const campaignProduct = pgTable(
+  'campaign_product',
+  {
+    id: text('id').primaryKey(),
+    campaignId: text('campaign_id')
+      .notNull()
+      .references(() => campaign.id, { onDelete: 'cascade' }),
+    productId: text('product_id')
+      .notNull()
+      .references(() => product.id, { onDelete: 'cascade' }),
+    price: numeric('price', { precision: 10, scale: 2 }).notNull(),
+    order: integer('order').notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at')
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index('campaign_product_campaignId_idx').on(table.campaignId),
+    index('campaign_product_productId_idx').on(table.productId),
+    unique('campaign_product_unique').on(table.campaignId, table.productId),
+  ],
+)
+
+export const campaignRelations = relations(campaign, ({ one, many }) => ({
+  creator: one(user, {
+    fields: [campaign.createdBy],
+    references: [user.id],
+  }),
+  campaignProducts: many(campaignProduct),
+}))
+
+export const productRelations = relations(product, ({ one, many }) => ({
+  creator: one(user, {
+    fields: [product.createdBy],
+    references: [user.id],
+  }),
+  campaignProducts: many(campaignProduct),
+}))
+
+export const campaignProductRelations = relations(
+  campaignProduct,
+  ({ one }) => ({
+    campaign: one(campaign, {
+      fields: [campaignProduct.campaignId],
+      references: [campaign.id],
+    }),
+    product: one(product, {
+      fields: [campaignProduct.productId],
+      references: [product.id],
+    }),
+  }),
+)
