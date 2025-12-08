@@ -18,7 +18,6 @@ import { Route as CCampaignIdRouteImport } from './routes/c/$campaignId'
 import { Route as DashboardProductsIndexRouteImport } from './routes/dashboard/products/index'
 import { Route as DashboardCampaignsIndexRouteImport } from './routes/dashboard/campaigns/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
-import { Route as DashboardCampaignsNewIndexRouteImport } from './routes/dashboard/campaigns/new/index'
 
 const SetupRoute = SetupRouteImport.update({
   id: '/setup',
@@ -65,12 +64,6 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DashboardCampaignsNewIndexRoute =
-  DashboardCampaignsNewIndexRouteImport.update({
-    id: '/campaigns/new/',
-    path: '/campaigns/new/',
-    getParentRoute: () => DashboardRoute,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -82,7 +75,6 @@ export interface FileRoutesByFullPath {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/dashboard/campaigns': typeof DashboardCampaignsIndexRoute
   '/dashboard/products': typeof DashboardProductsIndexRoute
-  '/dashboard/campaigns/new': typeof DashboardCampaignsNewIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -93,7 +85,6 @@ export interface FileRoutesByTo {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/dashboard/campaigns': typeof DashboardCampaignsIndexRoute
   '/dashboard/products': typeof DashboardProductsIndexRoute
-  '/dashboard/campaigns/new': typeof DashboardCampaignsNewIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -106,7 +97,6 @@ export interface FileRoutesById {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/dashboard/campaigns/': typeof DashboardCampaignsIndexRoute
   '/dashboard/products/': typeof DashboardProductsIndexRoute
-  '/dashboard/campaigns/new/': typeof DashboardCampaignsNewIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -120,7 +110,6 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/dashboard/campaigns'
     | '/dashboard/products'
-    | '/dashboard/campaigns/new'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -131,7 +120,6 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/dashboard/campaigns'
     | '/dashboard/products'
-    | '/dashboard/campaigns/new'
   id:
     | '__root__'
     | '/'
@@ -143,7 +131,6 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/dashboard/campaigns/'
     | '/dashboard/products/'
-    | '/dashboard/campaigns/new/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -220,13 +207,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/dashboard/campaigns/new/': {
-      id: '/dashboard/campaigns/new/'
-      path: '/campaigns/new'
-      fullPath: '/dashboard/campaigns/new'
-      preLoaderRoute: typeof DashboardCampaignsNewIndexRouteImport
-      parentRoute: typeof DashboardRoute
-    }
   }
 }
 
@@ -234,14 +214,12 @@ interface DashboardRouteChildren {
   DashboardIndexRoute: typeof DashboardIndexRoute
   DashboardCampaignsIndexRoute: typeof DashboardCampaignsIndexRoute
   DashboardProductsIndexRoute: typeof DashboardProductsIndexRoute
-  DashboardCampaignsNewIndexRoute: typeof DashboardCampaignsNewIndexRoute
 }
 
 const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardIndexRoute: DashboardIndexRoute,
   DashboardCampaignsIndexRoute: DashboardCampaignsIndexRoute,
   DashboardProductsIndexRoute: DashboardProductsIndexRoute,
-  DashboardCampaignsNewIndexRoute: DashboardCampaignsNewIndexRoute,
 }
 
 const DashboardRouteWithChildren = DashboardRoute._addFileChildren(

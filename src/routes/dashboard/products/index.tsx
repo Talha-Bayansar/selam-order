@@ -1,5 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { requireAuth } from '@/features/auth/server/auth.server'
 import { useProducts } from '@/features/products/hooks/use-products'
 import { useDeleteProduct } from '@/features/products/hooks/use-delete-product'
 import { ProductModal } from '@/features/products/components/product-modal'
@@ -23,9 +22,6 @@ import type { Product } from '@/features/products/types'
 
 export const Route = createFileRoute('/dashboard/products/')({
   component: RouteComponent,
-  beforeLoad: async () => {
-    await requireAuth()
-  },
 })
 
 function RouteComponent() {
@@ -64,7 +60,7 @@ function RouteComponent() {
   }
 
   return (
-    <div className="container mx-auto p-4 max-w-4xl min-h-[calc(100vh-4rem)] pb-20">
+    <div className="container mx-auto p-4 max-w-4xl">
       <PageHeader title="Products" description="Manage your product catalog">
         <Button
           onClick={() => setIsModalOpen(true)}

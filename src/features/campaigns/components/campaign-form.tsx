@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useForm } from '@tanstack/react-form'
 import {
   campaignFormSchema,
@@ -40,15 +40,28 @@ export function CampaignForm({
 }: CampaignFormProps) {
   const [selectedProducts, setSelectedProducts] = useState<
     Array<CampaignProductFormValues & { product: Product }>
-  >([])
+  >(
+    campaign?.campaignProducts.map((cp) => ({
+      productId: cp.productId,
+      price: parseFloat(cp.price),
+      order: cp.order,
+      product: cp.product,
+    })) || [],
+  )
   const [showProductSelector, setShowProductSelector] = useState(false)
 
   const form = useForm({
     defaultValues: {
-      name: '',
-      startDate: '',
-      endDate: '',
-      pickupDate: '',
+      name: campaign?.name || '',
+      startDate: campaign
+        ? new Date(campaign.startDate).toISOString().split('T')[0]
+        : '',
+      endDate: campaign
+        ? new Date(campaign.endDate).toISOString().split('T')[0]
+        : '',
+      pickupDate: campaign
+        ? new Date(campaign.pickupDate).toISOString().split('T')[0]
+        : '',
     },
     validators: {
       onSubmit: ({ value }) => {
@@ -76,44 +89,12 @@ export function CampaignForm({
         pickupDate: new Date(value.pickupDate),
         products: selectedProducts.map((p) => ({
           productId: p.productId,
-          price: p.price,
+          price: p.price ?? parseFloat(p.product.basePrice),
           order: p.order,
         })),
       })
     },
   })
-
-  // Reset form when campaign changes
-  useEffect(() => {
-    if (campaign) {
-      form.setFieldValue('name', campaign.name)
-      form.setFieldValue(
-        'startDate',
-        new Date(campaign.startDate).toISOString().split('T')[0],
-      )
-      form.setFieldValue(
-        'endDate',
-        new Date(campaign.endDate).toISOString().split('T')[0],
-      )
-      form.setFieldValue(
-        'pickupDate',
-        new Date(campaign.pickupDate).toISOString().split('T')[0],
-      )
-
-      // Map existing products
-      const mappedProducts = campaign.campaignProducts.map((cp) => ({
-        productId: cp.productId,
-        price: parseFloat(cp.price),
-        order: cp.order,
-        product: cp.product,
-      }))
-      setSelectedProducts(mappedProducts)
-    } else {
-      form.reset()
-      setSelectedProducts([])
-    }
-    setShowProductSelector(false)
-  }, [campaign])
 
   const handleSelectProduct = (product: Product) => {
     const newProduct = {
@@ -173,79 +154,80 @@ export function CampaignForm({
           <FieldGroup>
             <form.Field
               name="name"
-              children={(field) => (
-                <FormField
-                  label="Campaign Name"
-                  name={field.name}
-                  value={field.state.value}
-                  onChange={field.handleChange}
-                  onBlur={field.handleBlur}
-                  error={
-                    field.state.meta.isTouched
-                      ? field.state.meta.errors
-                      : undefined
-                  }
-                  placeholder="E.g., Winter Sale 2025"
-                />
-              )}
+              children={(field) => {
+                const isInvalid =
+                  field.state.meta.isTouched && !field.state.meta.isValid
+                return (
+                  <FormField
+                    label="Campaign Name"
+                    name={field.name}
+                    value={field.state.value}
+                    onChange={field.handleChange}
+                    onBlur={field.handleBlur}
+                    error={isInvalid ? field.state.meta.errors : undefined}
+                    placeholder="E.g., Winter Sale 2025"
+                    autoComplete="off"
+                  />
+                )
+              }}
             />
 
             <div className="grid grid-cols-2 gap-4">
               <form.Field
                 name="startDate"
-                children={(field) => (
-                  <FormField
-                    label="Start Date"
-                    name={field.name}
-                    type="date"
-                    value={field.state.value}
-                    onChange={field.handleChange}
-                    onBlur={field.handleBlur}
-                    error={
-                      field.state.meta.isTouched
-                        ? field.state.meta.errors
-                        : undefined
-                    }
-                  />
-                )}
+                children={(field) => {
+                  const isInvalid =
+                    field.state.meta.isTouched && !field.state.meta.isValid
+                  return (
+                    <FormField
+                      label="Start Date"
+                      name={field.name}
+                      type="date"
+                      value={field.state.value}
+                      onChange={field.handleChange}
+                      onBlur={field.handleBlur}
+                      error={isInvalid ? field.state.meta.errors : undefined}
+                    />
+                  )
+                }}
               />
               <form.Field
                 name="endDate"
-                children={(field) => (
-                  <FormField
-                    label="End Date"
-                    name={field.name}
-                    type="date"
-                    value={field.state.value}
-                    onChange={field.handleChange}
-                    onBlur={field.handleBlur}
-                    error={
-                      field.state.meta.isTouched
-                        ? field.state.meta.errors
-                        : undefined
-                    }
-                  />
-                )}
+                children={(field) => {
+                  const isInvalid =
+                    field.state.meta.isTouched && !field.state.meta.isValid
+                  return (
+                    <FormField
+                      label="End Date"
+                      name={field.name}
+                      type="date"
+                      value={field.state.value}
+                      onChange={field.handleChange}
+                      onBlur={field.handleBlur}
+                      error={isInvalid ? field.state.meta.errors : undefined}
+                    />
+                  )
+                }}
               />
             </div>
 
             <form.Field
               name="pickupDate"
-              children={(field) => (
-                <FormField
-                  label="Pickup Date"
-                  name={field.name}
-                  type="date"
-                  value={field.state.value}
-                  onChange={field.handleChange}
-                  onBlur={field.handleBlur}
-                  error={
-                    field.state.meta.isTouched
-                      ? field.state.meta.errors
-                      : undefined
-                  }
-                />
-              )}
+              children={(field) => {
+                const isInvalid =
+                  field.state.meta.isTouched && !field.state.meta.isValid
+                return (
+                  <FormField
+                    label="Pickup Date"
+                    name={field.name}
+                    type="date"
+                    value={field.state.value}
+                    onChange={field.handleChange}
+                    onBlur={field.handleBlur}
+                    error={isInvalid ? field.state.meta.errors : undefined}
+                  />
+                )
+              }}
             />
           </FieldGroup>
         </div>
@@ -381,7 +363,9 @@ export function CampaignForm({
         <Button
           type="submit"
           className="flex-1"
-          disabled={isPending || selectedProducts.length === 0}
+          disabled={
+            isPending || selectedProducts.length === 0 || !form.state.isTouched
+          }
         >
           {isPending
             ? 'Saving...'

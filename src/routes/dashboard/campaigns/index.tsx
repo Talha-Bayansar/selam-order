@@ -1,5 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { requireAuth } from '@/features/auth/server/auth.server'
 import { useCampaigns } from '@/features/campaigns/hooks/use-campaigns'
 import { useDeleteCampaign } from '@/features/campaigns/hooks/use-delete-campaign'
 import { CampaignModal } from '@/features/campaigns/components/campaign-modal'
@@ -23,9 +22,6 @@ import type { Campaign, CampaignWithProducts } from '@/features/campaigns/types'
 
 export const Route = createFileRoute('/dashboard/campaigns/')({
   component: RouteComponent,
-  beforeLoad: async () => {
-    await requireAuth()
-  },
 })
 
 function RouteComponent() {
@@ -66,7 +62,7 @@ function RouteComponent() {
   }
 
   return (
-    <div className="container mx-auto p-4 max-w-4xl min-h-[calc(100vh-4rem)] pb-20">
+    <div className="container mx-auto p-4 max-w-4xl">
       <PageHeader title="Campaigns" description="Manage your sales campaigns">
         <Button
           onClick={() => setIsModalOpen(true)}

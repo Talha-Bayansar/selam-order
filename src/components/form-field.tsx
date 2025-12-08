@@ -12,7 +12,7 @@ interface FormFieldProps {
     | string[]
     | Array<{ message?: string } | undefined>
     | undefined
-  type?: 'text' | 'number' | 'email' | 'password'
+  type?: 'text' | 'number' | 'email' | 'password' | 'date'
   placeholder?: string
   autoComplete?: string
   step?: string
