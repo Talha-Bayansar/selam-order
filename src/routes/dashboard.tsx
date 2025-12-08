@@ -1,19 +1,21 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Outlet } from '@tanstack/react-router'
 import { requireAuth } from '@/features/auth/server/auth.server'
+import { DashboardNav } from '@/components/dashboard-nav'
 
 export const Route = createFileRoute('/dashboard')({
-  component: DashboardPage,
+  component: DashboardLayout,
   beforeLoad: async () => {
-    // requireAuth will throw redirect if not authenticated
     await requireAuth()
   },
 })
 
-function DashboardPage() {
+function DashboardLayout() {
   return (
-    <div className="container mx-auto p-4">
-      <h1 className="text-2xl font-bold">Dashboard</h1>
-      <p className="text-muted-foreground mt-2">Welcome to your dashboard.</p>
+    <div className="min-h-screen bg-background">
+      <main className="pb-20">
+        <Outlet />
+      </main>
+      <DashboardNav />
     </div>
   )
 }
